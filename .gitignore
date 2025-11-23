@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+arafis_env/
+jupyter_env/
+venv/
+env/
+ENV/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# DuckDB databases
+*.duckdb
+*.duckdb.wal
+
+# ChromaDB
+chroma_db/
+
+# Generated data and logs
+data/
+*.log
+*.jsonl
+generated_functions/
+
+# PDFs (excluding from repo)
+*.pdf
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+chat_test.txt
+
+# Temporary files
+*.tmp
+*.bak
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Windows metadata
+*:Zone.Identifier
+
+# Archive/test data
+archive/

@@ -1,0 +1,143 @@
+======================================================================
+ARAFIS EMPLOYEE PAYMENT ANALYSIS
+======================================================================
+
+Loading transaction data from ALL_TRANSACTIONS_categorized.csv...
+✓ Loaded 5,403 transactions
+
+======================================================================
+EMPLOYEE IDENTIFICATION ANALYSIS
+======================================================================
+
+Method 1: Categorized STAFF_PAYMENT transactions
+  Found: 8 staff payment transactions
+  Total amount: ₦1,152,826.00
+
+Method 2: Pattern-based identification
+  Analyzed: 26 unique payment recipients
+  Suspected employees: 6
+
+  Confidence breakdown:
+    HIGH: 1 employees, ₦927,080.00 paid
+    MEDIUM: 4 employees, ₦225,746.00 paid
+    LOW: 1 employees, ₦125,040.00 paid
+
+======================================================================
+PAYMENT PATTERN ANALYSIS
+======================================================================
+
+Payment Day Analysis:
+  Monday       1 payments ( 12.5%)
+  Tuesday      1 payments ( 12.5%)
+  Wednesday    3 payments ( 37.5%)
+  Thursday     2 payments ( 25.0%)
+  Friday       1 payments ( 12.5%)
+
+Payment Day of Month (Top 10):
+  Day  1 of month:   1 payments ( 12.5%)
+  Day  2 of month:   1 payments ( 12.5%)
+  Day 15 of month:   1 payments ( 12.5%)
+  Day 21 of month:   1 payments ( 12.5%)
+  Day 22 of month:   1 payments ( 12.5%)
+  Day 23 of month:   1 payments ( 12.5%)
+  Day 24 of month:   1 payments ( 12.5%)
+  Day  3 of month:   1 payments ( 12.5%)
+
+Payment Time Analysis:
+  03:00 -   1 payments ( 12.5%)
+  05:00 -   1 payments ( 12.5%)
+  09:00 -   2 payments ( 25.0%)
+  12:00 -   2 payments ( 25.0%)
+  14:00 -   1 payments ( 12.5%)
+  20:00 -   1 payments ( 12.5%)
+
+Monthly Payment Frequency:
+  2025-10: 7.0 payments, ₦1,132,806.00
+  2025-11: 1.0 payments, ₦20,020.00
+
+======================================================================
+INDIVIDUAL EMPLOYEE PAYMENT SCHEDULES
+======================================================================
+
+NJOKU EDOZIE
+  Total payments: 4
+  Total amount: ₦927,080.00
+  Average: ₦231,770.00
+  Period: 2025-10-15 to 2025-10-23
+  Payment schedule: Unknown (avg 2.0 days)
+  Payment history:
+    2025-10-15 20:00 - ₦120,020.00
+    2025-10-21 09:44 - ₦350,020.00
+    2025-10-22 12:35 - ₦200,020.00
+    2025-10-23 03:37 - ₦257,020.00
+
+DANLADI YAKUBU
+  Total payments: 1
+  Total amount: ₦40,020.00
+  Average: ₦40,020.00
+  Period: 2025-10-24 to 2025-10-24
+  Payment history:
+    2025-10-24 05:11 - ₦40,020.00
+
+FAVOUR EJIGAH
+  Total payments: 1
+  Total amount: ₦125,686.00
+  Average: ₦125,686.00
+  Period: 2025-10-01 to 2025-10-01
+  Payment history:
+    2025-10-01 14:15 - ₦125,686.00
+
+KEFAS DANLADI
+  Total payments: 1
+  Total amount: ₦40,020.00
+  Average: ₦40,020.00
+  Period: 2025-10-02 to 2025-10-02
+  Payment history:
+    2025-10-02 12:40 - ₦40,020.00
+
+FAVOUR EJIGA
+  Total payments: 1
+  Total amount: ₦20,020.00
+  Average: ₦20,020.00
+  Period: 2025-11-03 to 2025-11-03
+  Payment history:
+    2025-11-03 09:11 - ₦20,020.00
+
+======================================================================
+ANOMALY DETECTION
+======================================================================
+
+⚠ ANOMALY: Off-hours employee payments
+  Found 2 payments made between 11PM-6AM
+    NJOKU EDOZIE: ₦257,020.00 at 2025-10-23 03:37
+    DANLADI YAKUBU: ₦40,020.00 at 2025-10-24 05:11
+
+======================================================================
+ANOMALY SUMMARY
+======================================================================
+Total anomalies detected: 1
+
+======================================================================
+GENERATING REPORTS
+======================================================================
+
+✓ Suspected employees list: statements/SUSPECTED_EMPLOYEES_LIST.csv
+  Total suspected employees: 6
+
+✓ High confidence employees: statements/HIGH_CONFIDENCE_EMPLOYEES.csv
+  Total high confidence: 1
+
+✓ All payment recipients: statements/ALL_PAYMENT_RECIPIENTS.csv
+  Total recipients: 26
+
+======================================================================
+ANALYSIS COMPLETE
+======================================================================
+
+Key Findings:
+  • Suspected employees: 6
+  • High confidence: 1
+  • Total payroll: ₦1,277,866.00
+  • Anomalies detected: 1
+
+Review the generated CSV files for detailed employee lists.

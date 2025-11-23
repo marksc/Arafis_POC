@@ -1,0 +1,243 @@
+======================================================================
+ARAFIS TRANSACTION COMPLEXITY ANALYSIS
+======================================================================
+
+Loading transaction data from ALL_TRANSACTIONS_categorized.csv...
+✓ Loaded 5,403 transactions
+
+Performing multi-dimensional complexity analysis...
+This will take 1-2 minutes...
+
+======================================================================
+BENFORD'S LAW ANALYSIS (Fraud Detection)
+======================================================================
+
+Incoming Transactions (n=4,024):
+Digit      Expected   Observed   Difference Status
+------------------------------------------------------------
+1             30.1%      32.1%        +2.0%        ✓
+2             17.6%      17.6%        +0.0%        ✓
+3             12.5%      11.4%        -1.1%        ✓
+4              9.7%      11.9%        +2.2%        ✓
+5              7.9%       6.0%        -1.9%        ✓
+6              6.7%       4.5%        -2.2%        ✓
+7              5.8%       4.3%        -1.5%        ✓
+8              5.1%       3.4%        -1.7%        ✓
+9              4.6%       8.8%        +4.2%        ✓
+
+Chi-Square Statistic: 6.77
+Critical Value (α=0.05): 15.51
+Maximum Deviation: 4.22%
+✓ Follows Benford's Law (χ² = 6.77)
+
+Outgoing Transactions (n=1,379):
+Digit      Expected   Observed   Difference Status
+------------------------------------------------------------
+1             30.1%       5.1%       -25.0%        🔴
+2             17.6%       2.5%       -15.1%        🔴
+3             12.5%       2.2%       -10.3%        🔴
+4              9.7%       0.9%        -8.8%        ⚠
+5              7.9%      86.5%       +78.6%        🔴
+6              6.7%       0.8%        -5.9%        ⚠
+7              5.8%       0.7%        -5.1%        ⚠
+8              5.1%       0.7%        -4.4%        ✓
+9              4.6%       0.6%        -4.0%        ✓
+
+Chi-Square Statistic: 849.42
+Critical Value (α=0.05): 15.51
+Maximum Deviation: 78.61%
+⚠️  ALERT: Significant deviation from Benford's Law (χ² = 849.42)
+   Possible indication of data manipulation or non-natural patterns
+⚠️  WARNING: Maximum deviation 78.6% exceeds threshold
+   Digits with high deviation may indicate specific manipulation
+
+======================================================================
+ENTROPY ANALYSIS (Pattern Randomness)
+======================================================================
+
+1. TRANSACTION AMOUNT ENTROPY
+
+Incoming:
+  Entropy: 0.107 bits
+  Max possible: 4.322 bits
+  Normalized: 0.025 (0=predictable, 1=random)
+  ⚠️  LOW ENTROPY: Highly predictable amounts (potential pattern)
+
+Outgoing:
+  Entropy: 0.955 bits
+  Max possible: 4.322 bits
+  Normalized: 0.221 (0=predictable, 1=random)
+  ⚠️  LOW ENTROPY: Highly predictable amounts (potential pattern)
+
+2. TEMPORAL ENTROPY
+
+Hourly Distribution:
+  Entropy: 3.835 bits
+  Max possible: 4.585 bits
+  Normalized: 0.836
+  ✓ Transactions spread across multiple hours
+
+Day of Week Distribution:
+  Entropy: 2.710 bits
+  Max possible: 2.807 bits
+  Normalized: 0.965
+
+3. CATEGORY ENTROPY
+  Entropy: 1.911 bits
+  Max possible: 3.170 bits
+  Normalized: 0.603
+
+======================================================================
+ZIPF'S LAW ANALYSIS (Entity Frequency Distribution)
+======================================================================
+
+Analyzing 790 unique entities
+Total transactions: 1989
+
+Zipf's Law Correlation: 0.9591
+✓ Strong adherence to Zipf's Law (natural distribution)
+
+Top 10 Most Frequent Entities:
+   1. UNKNOWN                              449 txns (exp: 449.0) ✓
+   2. ABDULLAHI ISMAILA                     33 txns (exp: 224.5) ⚠️
+   3. ABUBAKAR BALA                         31 txns (exp: 149.7) ⚠️
+   4. ESANG CLARENCE UDOH                   29 txns (exp: 112.2) ⚠️
+   5. BLESSING UDOH NWANAOKWO               29 txns (exp:  89.8) ⚠️
+   6. OGHENEFEJIRO GLADYS MOSESONOS         25 txns (exp:  74.8) ⚠️
+   7. TERSEER MICHAEL AMISEH                21 txns (exp:  64.1) ⚠️
+   8. PRECIOUS UGOCHUKWU TAGBO              20 txns (exp:  56.1) ⚠️
+   9. SAMUEL YOMI MAKINDE                   18 txns (exp:  49.9) ⚠️
+  10. OLUWATOSIN EYITAYO AYODELE            17 txns (exp:  44.9) ⚠️
+
+======================================================================
+ROUND NUMBER ANALYSIS (Manipulation Detection)
+======================================================================
+
+Incoming Transactions (n=4,024):
+  ₦100K multiples:    1 (  0.0%) ✓
+  ₦50K multiples:    1 (  0.0%) ✓
+  ₦10K multiples:    2 (  0.0%) ✓
+  ₦5K multiples:    2 (  0.0%) ✓
+  ₦1K multiples:    6 (  0.1%) ✓
+  ₦100 multiples:  417 ( 10.4%) ⚠️
+
+Outgoing Transactions (n=1,379):
+  ₦100K multiples:    0 (  0.0%) ✓
+  ₦50K multiples:    0 (  0.0%) ✓
+  ₦10K multiples:    2 (  0.1%) ✓
+  ₦5K multiples:    2 (  0.1%) ✓
+  ₦1K multiples:    8 (  0.6%) ⚠️
+  ₦100 multiples:   17 (  1.2%) ✓
+
+======================================================================
+LAST DIGIT FREQUENCY ANALYSIS
+======================================================================
+
+Incoming Transactions:
+Digit       Count   Percentage Status
+---------------------------------------------
+0            1860        46.2%        🔴
+1               3         0.1%        🔴
+2             318         7.9%        ✓
+3               4         0.1%        🔴
+4               3         0.1%        🔴
+5            1428        35.5%        🔴
+6               4         0.1%        🔴
+7             386         9.6%        ✓
+8               8         0.2%        🔴
+9              10         0.2%        🔴
+
+Chi-Square Statistic: 10263.07
+Critical Value (α=0.05): 16.92
+⚠️  ALERT: Non-uniform last digit distribution
+   May indicate artificial or manipulated amounts
+
+Outgoing Transactions:
+Digit       Count   Percentage Status
+---------------------------------------------
+0            1264        91.7%        🔴
+1               2         0.1%        🔴
+2              23         1.7%        🔴
+3               3         0.2%        🔴
+4               0         0.0%        🔴
+5              40         2.9%        🔴
+6               2         0.1%        🔴
+7              34         2.5%        🔴
+8               8         0.6%        🔴
+9               3         0.2%        🔴
+
+Chi-Square Statistic: 10231.38
+Critical Value (α=0.05): 16.92
+⚠️  ALERT: Non-uniform last digit distribution
+   May indicate artificial or manipulated amounts
+
+======================================================================
+COEFFICIENT OF VARIATION ANALYSIS
+======================================================================
+
+Variability by Transaction Category:
+Category                                  Mean         Std Dev         CV Status
+---------------------------------------------------------------------------
+CUSTOMER_PAYMENT                     ₦8,087.87       ₦9,831.82      1.22 ✓ HIGH (Variable)
+OTHER_INCOME                         ₦8,740.60      ₦12,002.27      1.37 ✓ HIGH (Variable)
+OTHER_EXPENSE                        ₦1,754.54      ₦18,050.18     10.29 ⚠️ VERY HIGH
+INTERNAL_TRANSFER                  ₦177,642.22     ₦145,328.55      0.82 ✓ HIGH (Variable)
+AUTOMATED_FUNDING                  ₦180,992.53     ₦148,648.76      0.82 ✓ HIGH (Variable)
+STAFF_PAYMENT                      ₦144,103.25     ₦117,267.14      0.81 ✓ HIGH (Variable)
+CUSTOMER_COLLECTION                 ₦49,666.67      ₦32,466.65      0.65 ✓ MODERATE
+
+Interpretation:
+  CV < 0.3: Highly consistent amounts (may indicate fixed rates/salaries)
+  CV 0.3-1.5: Normal variation
+  CV > 1.5: High variability (may indicate mixed transaction types)
+
+======================================================================
+TIME SERIES COMPLEXITY ANALYSIS
+======================================================================
+
+1. AUTOCORRELATION ANALYSIS
+
+Daily Incoming:
+  Lag-1 autocorrelation: 0.246
+    ✓ Weak day-to-day correlation (more random)
+  Lag-7 autocorrelation: 0.249
+
+Daily Outgoing:
+  Lag-1 autocorrelation: 0.211
+    ✓ Weak day-to-day correlation (more random)
+  Lag-7 autocorrelation: 0.248
+
+2. TREND ANALYSIS
+
+Incoming:
+  Daily trend: ₦28,866.78/day
+  Trend strength (R²): 0.190
+  Total trend: +123.7% over period
+    ⚠️  Strong increasing trend detected
+
+Outgoing:
+  Daily trend: ₦17,117.84/day
+  Trend strength (R²): 0.153
+  Total trend: +147.1% over period
+    ⚠️  Strong increasing trend detected
+
+======================================================================
+COMPLEXITY ANALYSIS SUMMARY
+======================================================================
+
+Key Findings:
+  ⚠️  1 transaction type(s) violate Benford's Law
+     (Possible indication of data manipulation)
+
+Complexity analysis reveals:
+  • Natural vs. artificial pattern detection
+  • Transaction predictability and randomness
+  • Entity distribution characteristics
+  • Temporal patterns and trends
+  • Potential fraud indicators
+
+Use these insights to:
+  1. Identify unusual transaction patterns
+  2. Detect potential fraud or manipulation
+  3. Understand business transaction dynamics
+  4. Improve forecasting and planning

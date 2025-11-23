@@ -1,0 +1,384 @@
+======================================================================
+ARAFIS BUSINESS INTELLIGENCE ANALYSIS
+======================================================================
+
+Loading transaction data from ALL_TRANSACTIONS_categorized.csv...
+✓ Loaded 5,403 transactions
+
+======================================================================
+CUSTOMER ANALYSIS
+======================================================================
+
+Total customer transactions: 1,989
+Total customer revenue: ₦43,232,797.43
+
+======================================================================
+TOP 20 CUSTOMERS BY REVENUE
+======================================================================
+
+UNKNOWN                                 
+  Total Revenue:      ₦30,093,105.93
+  Transactions:       329
+  Average per txn:    ₦91,468.41
+  Largest payment:    ₦741,515.00
+  Days active:        51 days
+  Avg revenue/day:    ₦590,060.90
+
+MOBILE TRF TO MMF                       
+  Total Revenue:      ₦1,029,857.50
+  Transactions:       66
+  Average per txn:    ₦15,603.90
+  Largest payment:    ₦110,900.00
+  Days active:        32 days
+  Avg revenue/day:    ₦32,183.05
+
+ABUBAKAR BALA                           
+  Total Revenue:      ₦308,562.50
+  Transactions:       31
+  Average per txn:    ₦9,953.63
+  Largest payment:    ₦34,400.00
+  Days active:        50 days
+  Avg revenue/day:    ₦6,171.25
+
+ABDULLAHI ISMAILA                       
+  Total Revenue:      ₦253,745.00
+  Transactions:       33
+  Average per txn:    ₦7,689.24
+  Largest payment:    ₦25,400.00
+  Days active:        43 days
+  Avg revenue/day:    ₦5,901.05
+
+EMEKA DARLINGTON ANOSIKE                
+  Total Revenue:      ₦206,285.00
+  Transactions:       15
+  Average per txn:    ₦13,752.33
+  Largest payment:    ₦85,900.00
+  Days active:        29 days
+  Avg revenue/day:    ₦7,113.28
+
+PRECIOUS UGOCHUKWU TAGBO                
+  Total Revenue:      ₦204,462.50
+  Transactions:       20
+  Average per txn:    ₦10,223.12
+  Largest payment:    ₦18,905.00
+  Days active:        32 days
+  Avg revenue/day:    ₦6,389.45
+
+DAMILARE DANIEL OGUNGBE                 
+  Total Revenue:      ₦171,850.00
+  Transactions:       8
+  Average per txn:    ₦21,481.25
+  Largest payment:    ₦39,400.00
+  Days active:        44 days
+  Avg revenue/day:    ₦3,905.68
+
+TERSEER MICHAEL AMISEH                  
+  Total Revenue:      ₦168,914.00
+  Transactions:       21
+  Average per txn:    ₦8,043.52
+  Largest payment:    ₦27,900.00
+  Days active:        36 days
+  Avg revenue/day:    ₦4,692.06
+
+OLUWATOSIN EYITAYO AYODELE              
+  Total Revenue:      ₦156,742.50
+  Transactions:       17
+  Average per txn:    ₦9,220.15
+  Largest payment:    ₦27,900.00
+  Days active:        16 days
+  Avg revenue/day:    ₦9,796.41
+
+AMOS JOSEPH                             
+  Total Revenue:      ₦152,420.00
+  Transactions:       12
+  Average per txn:    ₦12,701.67
+  Largest payment:    ₦49,400.00
+  Days active:        24 days
+  Avg revenue/day:    ₦6,350.83
+
+ESANG CLARENCE UDOH                     
+  Total Revenue:      ₦118,091.50
+  Transactions:       29
+  Average per txn:    ₦4,072.12
+  Largest payment:    ₦18,905.00
+  Days active:        32 days
+  Avg revenue/day:    ₦3,690.36
+
+MOBILE TRF TO MMF T                     
+  Total Revenue:      ₦114,915.00
+  Transactions:       11
+  Average per txn:    ₦10,446.82
+  Largest payment:    ₦16,915.00
+  Days active:        31 days
+  Avg revenue/day:    ₦3,706.94
+
+CHINEDU CALEB EGWU                      
+  Total Revenue:      ₦112,525.00
+  Transactions:       12
+  Average per txn:    ₦9,377.08
+  Largest payment:    ₦39,900.00
+  Days active:        50 days
+  Avg revenue/day:    ₦2,250.50
+
+AONDONGU RAPHAEL IYOUGH                 
+  Total Revenue:      ₦86,155.00
+  Transactions:       5
+  Average per txn:    ₦17,231.00
+  Largest payment:    ₦33,400.00
+  Days active:        29 days
+  Avg revenue/day:    ₦2,970.86
+
+GEORGE DAVID                            
+  Total Revenue:      ₦85,705.00
+  Transactions:       5
+  Average per txn:    ₦17,141.00
+  Largest payment:    ₦37,400.00
+  Days active:        22 days
+  Avg revenue/day:    ₦3,895.68
+
+NKEM CHIKWADO ACHINIKE                  
+  Total Revenue:      ₦82,097.50
+  Transactions:       10
+  Average per txn:    ₦8,209.75
+  Largest payment:    ₦23,400.00
+  Days active:        51 days
+  Avg revenue/day:    ₦1,609.75
+
+EMMANUEL EZIAKA                         
+  Total Revenue:      ₦81,900.00
+  Transactions:       1
+  Average per txn:    ₦81,900.00
+  Largest payment:    ₦81,900.00
+  Days active:        1 days
+  Avg revenue/day:    ₦81,900.00
+
+ATHANASIUS GWANZUWANG BATURE            
+  Total Revenue:      ₦77,775.00
+  Transactions:       3
+  Average per txn:    ₦25,925.00
+  Largest payment:    ₦42,400.00
+  Days active:        8 days
+  Avg revenue/day:    ₦9,721.88
+
+SAMUEL YOMI MAKINDE                     
+  Total Revenue:      ₦77,150.00
+  Transactions:       18
+  Average per txn:    ₦4,286.11
+  Largest payment:    ₦27,900.00
+  Days active:        49 days
+  Avg revenue/day:    ₦1,574.49
+
+PAUL - LOUIS                            
+  Total Revenue:      ₦76,670.00
+  Transactions:       9
+  Average per txn:    ₦8,518.89
+  Largest payment:    ₦25,900.00
+  Days active:        45 days
+  Avg revenue/day:    ₦1,703.78
+
+✓ Full customer report saved to: statements/CUSTOMER_INTELLIGENCE_REPORT.csv
+
+======================================================================
+REVENUE PATTERN ANALYSIS
+======================================================================
+
+Total Revenue (Credits):  ₦65,558,725.52
+Total Expenses (Debits):  ₦32,695,877.43
+Net Profit:               ₦32,862,848.09
+Profit Margin:            50.13%
+
+----------------------------------------------------------------------
+REVENUE BY CATEGORY
+----------------------------------------------------------------------
+
+AUTOMATED_FUNDING               ₦28,415,826.43
+  Transactions: 157 | Avg: ₦180,992.53 | 43.3% of revenue
+
+OTHER_INCOME                    ₦17,166,535.59
+  Transactions: 1,964 | Avg: ₦8,740.60 | 26.2% of revenue
+
+CUSTOMER_PAYMENT                ₦14,816,971.00
+  Transactions: 1,832 | Avg: ₦8,087.87 | 22.6% of revenue
+
+LARGE_DEPOSIT                    ₦4,320,000.00
+  Transactions: 1 | Avg: ₦4,320,000.00 | 6.6% of revenue
+
+INTERNAL_TRANSFER                  ₦839,392.50
+  Transactions: 70 | Avg: ₦11,991.32 | 1.3% of revenue
+
+----------------------------------------------------------------------
+EXPENSES BY CATEGORY
+----------------------------------------------------------------------
+
+INTERNAL_TRANSFER               ₦29,133,323.43
+  Transactions: 164 | Avg: ₦177,642.22 | 89.1% of expenses
+
+OTHER_EXPENSE                    ₦2,110,708.00
+  Transactions: 1,203 | Avg: ₦1,754.54 | 6.5% of expenses
+
+STAFF_PAYMENT                    ₦1,152,826.00
+  Transactions: 8 | Avg: ₦144,103.25 | 3.5% of expenses
+
+SUPPLIER_PAYMENT                   ₦150,020.00
+  Transactions: 1 | Avg: ₦150,020.00 | 0.5% of expenses
+
+CUSTOMER_COLLECTION                ₦149,000.00
+  Transactions: 3 | Avg: ₦49,666.67 | 0.5% of expenses
+
+======================================================================
+TIME-BASED ANALYSIS
+======================================================================
+
+----------------------------------------------------------------------
+REVENUE BY DAY OF WEEK
+----------------------------------------------------------------------
+Monday              ₦7,496,525.50 |   396 txns | Avg: ₦18,930.62
+Tuesday             ₦5,652,951.00 |   437 txns | Avg: ₦12,935.81
+Wednesday           ₦6,195,460.43 |   386 txns | Avg: ₦16,050.42
+Thursday           ₦12,109,584.50 |   432 txns | Avg: ₦28,031.45
+Friday              ₦8,256,347.50 |   626 txns | Avg: ₦13,189.05
+Saturday            ₦9,847,534.84 |   751 txns | Avg: ₦13,112.56
+Sunday             ₦16,000,321.75 |   996 txns | Avg: ₦16,064.58
+
+----------------------------------------------------------------------
+BUSIEST TRANSACTION HOURS (Incoming Payments)
+----------------------------------------------------------------------
+Hour 21:00 -   596 transactions | ₦6,056,472.00
+Hour 22:00 -   555 transactions | ₦5,105,575.09
+Hour 20:00 -   551 transactions | ₦6,015,879.84
+Hour 19:00 -   386 transactions | ₦3,144,246.00
+Hour 23:00 -   372 transactions | ₦3,435,407.50
+Hour 18:00 -   246 transactions | ₦2,004,595.50
+Hour 00:00 -   201 transactions | ₦1,782,011.50
+Hour 17:00 -   195 transactions | ₦2,472,043.00
+Hour 16:00 -   144 transactions | ₦969,448.00
+Hour 14:00 -   102 transactions | ₦746,657.50
+
+----------------------------------------------------------------------
+MONTHLY REVENUE TREND
+----------------------------------------------------------------------
+2025-09 |        ₦7,261,562.00 |   697 txns | Avg: ₦10,418.31
+2025-10 |       ₦38,596,927.52 |  2473 txns | Avg: ₦15,607.33
+2025-11 |       ₦19,700,236.00 |   854 txns | Avg: ₦23,068.19
+
+📈 Revenue Growth: +171.3% from first to last month
+
+======================================================================
+KEY BUSINESS METRICS
+======================================================================
+
+Total Transactions:       5,403
+  Incoming:               4,024 (74.5%)
+  Outgoing:               1,379 (25.5%)
+
+Average Incoming Payment: ₦16,291.93
+Median Incoming Payment:  ₦4,975.00
+Average Outgoing Payment: ₦23,709.85
+Median Outgoing Payment:  ₦50.00
+
+Date Range:               52 days
+Avg Transactions/Day:     103.9
+Avg Revenue/Day:          ₦1,260,744.72
+
+Large Transactions (>₦500K):
+  Incoming:               8 | Total: ₦8,773,930.00
+  Outgoing:               6 | Total: ₦3,799,717.50
+
+======================================================================
+STRATEGIC RECOMMENDATIONS TO INCREASE REVENUE
+======================================================================
+
+1. CUSTOMER RETENTION & GROWTH
+----------------------------------------------------------------------
+✓ Top 10 customers contribute 75.7% of revenue
+  Recommendation: Implement VIP customer program with:
+  - Dedicated account manager
+  - Priority support hotline
+  - Volume-based fee discounts (1-2% reduction)
+  - Monthly business reviews
+
+⚠ 239 customers inactive in last 30 days
+  Recommendation: Launch re-engagement campaign
+  - Personal outreach by account team
+  - Special promotional rates for returning
+  - Survey to understand reasons for inactivity
+
+2. TRANSACTION VOLUME OPTIMIZATION
+----------------------------------------------------------------------
+✓ Average transaction: ₦16,291.93
+✓ Median transaction:  ₦4,975.00
+  Recommendation: Encourage larger transaction sizes:
+  - Tiered pricing: Lower % fees for transactions >₦100K
+  - Bundle services: Discount for high-volume customers
+  - Instant processing for transactions >₦500K
+
+3. PAYMENT CHANNEL DIVERSIFICATION
+----------------------------------------------------------------------
+✓ Current payment channels: 8
+  - UNCLASSIFIED_CREDIT: 1,964 transactions
+  - TRANSFER_IN: 1,645 transactions
+  - PROCESSOR_SETTLEMENT: 157 transactions
+  - MOBILE_TRANSFER: 115 transactions
+  - NIP_TRANSFER: 71 transactions
+
+  Recommendation: Expand payment options:
+  - Launch QR code payment option
+  - Integrate with popular e-commerce platforms
+  - Enable recurring payment setup (subscriptions)
+  - Add international payment gateway
+
+4. TIMING & OPERATIONAL EFFICIENCY
+----------------------------------------------------------------------
+✓ Peak transaction hours: 21:00, 22:00, 20:00
+  Recommendation: Optimize operations:
+  - Ensure full staffing during peak hours
+  - Schedule system maintenance during low-traffic periods
+  - Launch promotions during typically slow hours
+
+5. REVENUE DIVERSIFICATION
+----------------------------------------------------------------------
+✓ Top revenue category: AUTOMATED_FUNDING (43.3%)
+  Recommendation: Diversify revenue streams:
+  - Add value-added services (analytics, reporting)
+  - Introduce premium tiers with enhanced features
+  - White-label solution for partners
+  - API access fees for integrations
+
+6. COST OPTIMIZATION
+----------------------------------------------------------------------
+✓ Current profit margin: 50.13%
+  Recommendation: Reduce operating costs:
+  - Review top expense: INTERNAL_TRANSFER (₦29,133,323.43)
+  - Negotiate better rates with suppliers
+  - Automate manual processes to reduce staff costs
+  - Implement spend controls and approval workflows
+
+7. REVENUE GROWTH PROJECTIONS
+----------------------------------------------------------------------
+✓ Current daily revenue: ₦1,260,744.72
+
+  Projected annual revenue with growth initiatives:
+  - Conservative (10% increase):
+    Daily: ₦1,386,819.19 | Annual: ₦506,189,005.70
+    Additional revenue: ₦46,017,182.34
+  - Moderate (25% increase):
+    Daily: ₦1,575,930.90 | Annual: ₦575,214,779.20
+    Additional revenue: ₦115,042,955.84
+  - Aggressive (50% increase):
+    Daily: ₦1,891,117.08 | Annual: ₦690,257,735.04
+    Additional revenue: ₦230,085,911.68
+
+======================================================================
+ANALYSIS COMPLETE
+======================================================================
+
+Reports generated:
+  ✓ statements/CUSTOMER_INTELLIGENCE_REPORT.csv
+
+Use these insights to:
+  1. Focus on top customers for retention
+  2. Re-engage inactive customers
+  3. Optimize pricing and services
+  4. Expand payment channels
+  5. Improve operational efficiency
+  6. Drive revenue growth initiatives

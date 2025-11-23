@@ -1,0 +1,2 @@
+Transaction_ID,Date,Time,Amount,Entity,Fraud_Category,Risk_Level,Risk_Score,Fraud_Indicators,Recommended_Action
+4905,2025-11-06T10:20:26,10:20:26,4320000.0,UNKNOWN,MULTIPLE_INDICATORS,HIGH,50,ROUND_AMOUNT|LARGE_AMOUNT,High-priority investigation - multiple red flags present

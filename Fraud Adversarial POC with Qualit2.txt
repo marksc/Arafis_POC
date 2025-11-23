@@ -1,0 +1,800 @@
+# Fraud Adversarial POC with Quality Filtering + No Temporal Leakage
+# Implements: Cluster-based split + ε-ball constraint + Centroid margin validation
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+
+print("="*60)
+print("FRAUD ADVERSARIAL POC - NO TEMPORAL LEAKAGE")
+print("="*60)
+
+# Load data
+print("\nLoading data...")
+df = pd.read_csv('/kaggle/input/creditcardfraud/creditcard.csv')
+print(f"Dataset: {len(df)} transactions, {df['Class'].sum()} frauds ({100*df['Class'].mean():.2f}%)")
+
+# ============================================================
+# STEP 1: IDENTIFY FRAUD CLUSTERS (NO LEAKAGE)
+# ============================================================
+print("\n" + "="*60)
+print("IDENTIFYING FRAUD CLUSTERS")
+print("="*60)
+
+# Separate fraud and legitimate
+fraud_df = df[df['Class'] == 1].copy().sort_values('Time').reset_index(drop=True)
+legit_df = df[df['Class'] == 0].copy()
+
+# Assign fraud cluster IDs based on time proximity
+fraud_times = fraud_df['Time'].values
+threshold = 1800  # 30 minutes in seconds
+
+cluster_ids = []
+current_cluster_id = 0
+
+for i in range(len(fraud_times)):
+    if i == 0:
+        cluster_ids.append(current_cluster_id)
+    else:
+        time_diff = fraud_times[i] - fraud_times[i-1]
+        if time_diff > threshold:
+            current_cluster_id += 1
+        cluster_ids.append(current_cluster_id)
+
+fraud_df['fraud_cluster'] = cluster_ids
+
+print(f"Total fraud transactions: {len(fraud_df)}")
+print(f"Number of fraud clusters: {len(np.unique(cluster_ids))}")
+
+# Show cluster distribution
+from collections import Counter
+cluster_counts = Counter(cluster_ids)
+print(f"\nCluster size distribution:")
+print(f"  Mean: {np.mean(list(cluster_counts.values())):.1f}")
+print(f"  Median: {np.median(list(cluster_counts.values())):.1f}")
+print(f"  Largest: {max(cluster_counts.values())}")
+print(f"  Smallest: {min(cluster_counts.values())}")
+
+# ============================================================
+# STEP 2: SPLIT BY CLUSTER (NOT BY TRANSACTION)
+# ============================================================
+print("\n" + "="*60)
+print("SPLITTING BY FRAUD CLUSTER")
+print("="*60)
+
+unique_clusters = np.unique(cluster_ids)
+print(f"Total fraud clusters to split: {len(unique_clusters)}")
+
+# Use 75/25 split on CLUSTERS
+train_clusters, test_clusters = train_test_split(
+    unique_clusters,
+    test_size=0.25,
+    random_state=42
+)
+
+print(f"Training clusters: {len(train_clusters)}")
+print(f"Test clusters: {len(test_clusters)}")
+
+# Get fraud transactions for each set
+fraud_train = fraud_df[fraud_df['fraud_cluster'].isin(train_clusters)].copy()
+fraud_test = fraud_df[fraud_df['fraud_cluster'].isin(test_clusters)].copy()
+
+print(f"\nFraud transactions:")
+print(f"  Training: {len(fraud_train)}")
+print(f"  Test: {len(fraud_test)}")
+
+# Verify no cluster overlap
+train_cluster_set = set(fraud_train['fraud_cluster'])
+test_cluster_set = set(fraud_test['fraud_cluster'])
+overlap = train_cluster_set.intersection(test_cluster_set)
+print(f"  Cluster overlap: {len(overlap)} ✓ (should be 0)")
+
+# Split legitimate transactions randomly (they're not clustered)
+legit_train, legit_test = train_test_split(
+    legit_df,
+    test_size=0.25,
+    random_state=42
+)
+
+print(f"\nLegitimate transactions:")
+print(f"  Training: {len(legit_train)}")
+print(f"  Test: {len(legit_test)}")
+
+# Combine and shuffle
+train_df = pd.concat([fraud_train, legit_train]).sample(frac=1, random_state=42)
+test_df = pd.concat([fraud_test, legit_test]).sample(frac=1, random_state=42)
+
+print(f"\n" + "="*60)
+print("FINAL DATASET (NO FRAUD CLUSTER LEAKAGE)")
+print("="*60)
+print(f"Training: {len(train_df)} ({(train_df['Class']==1).sum()} fraud, {100*(train_df['Class']==1).mean():.3f}%)")
+print(f"Test: {len(test_df)} ({(test_df['Class']==1).sum()} fraud, {100*(test_df['Class']==1).mean():.3f}%)")
+
+# Prepare features
+feature_cols = [col for col in df.columns if col not in ['Class', 'fraud_cluster']]
+X_train = train_df[feature_cols].values
+X_test = test_df[feature_cols].values
+y_train = train_df['Class'].values
+y_test = test_df['Class'].values
+
+# ============================================================
+# STEP 3: TRAIN BASELINE MODEL
+# ============================================================
+print("\n" + "="*60)
+print("TRAINING BASELINE MODEL")
+print("="*60)
+
+baseline = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+baseline.fit(X_train, y_train)
+print("✓ Baseline model trained")
+
+# ============================================================
+# STEP 4: GENERATE ADVERSARIAL EXAMPLES
+# ============================================================
+print("\n" + "="*60)
+print("GENERATING ADVERSARIAL EXAMPLES")
+print("="*60)
+
+# Get fraud examples
+X_fraud = X_train[y_train == 1]
+X_legit = X_train[y_train == 0]
+fraud_centroid = X_fraud.mean(axis=0)
+legit_centroid = X_legit.mean(axis=0)
+fraud_std = X_fraud.std(axis=0)
+
+print(f"Fraud training examples: {len(X_fraud)}")
+
+adversarial = []
+original_frauds = []
+epsilon = 0.15
+
+# CHANGE 1: Use ALL fraud examples, not just first 300
+n_candidates = len(X_fraud)  # Generate from all available frauds
+print(f"Generating candidates from all {n_candidates} frauds...")
+
+for fraud in X_fraud[:n_candidates]:
+    # Strategy: Add controlled noise
+    noise = np.random.randn(*fraud.shape) * epsilon * fraud_std
+    adv = fraud + noise
+
+    # Basic validation: close to fraud manifold
+    dist_to_centroid = np.linalg.norm(adv - fraud_centroid)
+    if dist_to_centroid < np.linalg.norm(X_fraud - fraud_centroid, axis=1).max():
+        adversarial.append(adv)
+        original_frauds.append(fraud)
+
+adversarial = np.array(adversarial)
+original_frauds = np.array(original_frauds)
+print(f"Generated {len(adversarial)} candidate adversarials")
+
+## ============================================================
+# STEP 4B v2: PCA-BASED ADVERSARIAL GENERATION (IMPROVED)
+# ============================================================
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from numpy.linalg import norm
+
+print("\n" + "="*60)
+print("PCA-BASED ADVERSARIAL GENERATION (Improved)")
+print("="*60)
+
+# 1. Standardize features
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_fraud_scaled = X_train_scaled[y_train == 1]
+X_legit_scaled = X_train_scaled[y_train == 0]
+
+# 2. Fit PCA on scaled training data
+n_components = 12  # capture main variance
+pca = PCA(n_components=n_components, random_state=42)
+pca.fit(X_train_scaled)
+
+# 3. Project fraud and legit into PCA space
+Z_fraud = pca.transform(X_fraud_scaled)
+Z_legit = pca.transform(X_legit_scaled)
+
+fraud_centroid_z = Z_fraud.mean(axis=0)
+legit_centroid_z = Z_legit.mean(axis=0)
+
+# 4. Generate adversarials by nudging toward legit centroid
+epsilon = 2.5  # larger radius in latent space
+adv_examples = []
+orig_examples = []
+metadata = []
+
+for i, z in enumerate(Z_fraud):
+    # Direction vector: fraud → legit centroid
+    direction = legit_centroid_z - z
+    direction = direction / (np.linalg.norm(direction) + 1e-8)
+    
+    # Scale perturbation within ε-ball
+    step = np.random.uniform(0.5, 1.0) * epsilon
+    z_prime = z + step * direction
+    
+    # Back-project to original feature space
+    x_prime_scaled = pca.inverse_transform(z_prime.reshape(1, -1))
+    x_prime = scaler.inverse_transform(x_prime_scaled)[0]
+    
+    # Validate centroid margin in latent space
+    d_fraud = np.linalg.norm(z_prime - fraud_centroid_z)
+    d_legit = np.linalg.norm(z_prime - legit_centroid_z)
+    if d_fraud < d_legit:  # still fraud-like
+        adv_examples.append(x_prime)
+        orig_examples.append(
+            scaler.inverse_transform(pca.inverse_transform(z.reshape(1, -1)))[0]
+        )
+        metadata.append({
+            "epsilon_used": step,
+            "d_fraud": d_fraud,
+            "d_legit": d_legit
+        })
+
+adv_examples = np.array(adv_examples)
+orig_examples = np.array(orig_examples)
+
+print(f"Generated {len(adv_examples)} improved PCA-based adversarial candidates")
+print(f"Example metadata (first 3): {metadata[:3]}")
+
+# ============================================================
+# STEP 5: EFFECTIVENESS ANALYSIS
+# ============================================================
+print("\n" + "="*60)
+print("ADVERSARIAL EFFECTIVENESS ANALYSIS")
+print("="*60)
+
+baseline_preds_orig = baseline.predict_proba(original_frauds)[:, 1]
+baseline_preds_adv = baseline.predict_proba(adversarial)[:, 1]
+
+prob_drops = baseline_preds_orig - baseline_preds_adv
+fooled = ((baseline_preds_orig > 0.5) & (baseline_preds_adv < 0.5))
+
+print(f"\nProbability Analysis (Before Filtering):")
+print(f"  Original fraud probability: {baseline_preds_orig.mean():.2%}")
+print(f"  Adversarial fraud probability: {baseline_preds_adv.mean():.2%}")
+print(f"  Average probability drop (Δp): {prob_drops.mean():.3f}")
+print(f"  Successfully fooled: {fooled.sum()}/{len(adversarial)} ({fooled.mean():.1%})")
+
+print(f"\nΔp Distribution:")
+print(f"  Min: {prob_drops.min():.3f}")
+print(f"  Median: {np.median(prob_drops):.3f}")
+print(f"  75th: {np.percentile(prob_drops, 75):.3f}")
+print(f"  Max: {prob_drops.max():.3f}")
+
+# ============================================================
+# STEP 5B v2: SIDE-BY-SIDE EFFECTIVENESS ANALYSIS
+# ============================================================
+
+print("\n" + "="*60)
+print("SIDE-BY-SIDE ADVERSARIAL EFFECTIVENESS")
+print("="*60)
+
+# --- Raw-feature adversarials (already generated in Step 4/5) ---
+if len(adversarial) > 0:
+    preds_orig_raw = baseline.predict_proba(original_frauds)[:, 1]
+    preds_adv_raw = baseline.predict_proba(adversarial)[:, 1]
+    prob_drops_raw = preds_orig_raw - preds_adv_raw
+    fooled_raw = ((preds_orig_raw > 0.5) & (preds_adv_raw < 0.5))
+
+    print("\n[RAW FEATURE ADVERSARIALS]")
+    print(f"  Candidates: {len(adversarial)}")
+    print(f"  Original fraud probability: {preds_orig_raw.mean():.2%}")
+    print(f"  Adversarial fraud probability: {preds_adv_raw.mean():.2%}")
+    print(f"  Average Δp: {prob_drops_raw.mean():.3f}")
+    print(f"  Fooled: {fooled_raw.sum()}/{len(adversarial)} ({fooled_raw.mean():.1%})")
+    print(f"  Δp range: {prob_drops_raw.min():.3f} → {prob_drops_raw.max():.3f}")
+else:
+    print("\n[RAW FEATURE ADVERSARIALS] None generated.")
+
+# --- PCA v2 adversarials (from Step 4B v2) ---
+if len(adv_examples) > 0:
+    preds_orig_pca = baseline.predict_proba(orig_examples)[:, 1]
+    preds_adv_pca = baseline.predict_proba(adv_examples)[:, 1]
+    prob_drops_pca = preds_orig_pca - preds_adv_pca
+    fooled_pca = ((preds_orig_pca > 0.5) & (preds_adv_pca < 0.5))
+
+    print("\n[PCA v2 ADVERSARIALS]")
+    print(f"  Candidates: {len(adv_examples)}")
+    print(f"  Original fraud probability: {preds_orig_pca.mean():.2%}")
+    print(f"  Adversarial fraud probability: {preds_adv_pca.mean():.2%}")
+    print(f"  Average Δp: {prob_drops_pca.mean():.3f}")
+    print(f"  Fooled: {fooled_pca.sum()}/{len(adv_examples)} ({fooled_pca.mean():.1%})")
+    print(f"  Δp range: {prob_drops_pca.min():.3f} → {prob_drops_pca.max():.3f}")
+else:
+    print("\n[PCA v2 ADVERSARIALS] None generated.")
+# ============================================================
+# STEP 5C (SAFE): COMPARATIVE ADVERSARIAL EFFECTIVENESS
+# ============================================================
+
+print("\n" + "="*60)
+print("COMPARATIVE ADVERSARIAL EFFECTIVENESS")
+print("="*60)
+
+def analyze_attack(name, orig, adv, baseline):
+    if orig is None or adv is None or len(adv) == 0:
+        print(f"\n[{name}] No adversarials generated.")
+        return None
+
+    # Ensure 2D arrays for predict_proba
+    orig = np.atleast_2d(orig)
+    adv = np.atleast_2d(adv)
+
+    preds_orig = baseline.predict_proba(orig)[:,1]
+    preds_adv = baseline.predict_proba(adv)[:,1]
+    drops = preds_orig - preds_adv
+    fooled = ((preds_orig > 0.5) & (preds_adv < 0.5))
+
+    print(f"\n[{name}]")
+    print(f"  Candidates: {len(adv)}")
+    print(f"  Original fraud probability: {preds_orig.mean():.2%}")
+    print(f"  Adversarial fraud probability: {preds_adv.mean():.2%}")
+    print(f"  Average Δp: {drops.mean():.3f}")
+    print(f"  Fooled: {fooled.sum()}/{len(adv)} ({fooled.mean():.1%})")
+    print(f"  Δp range: {drops.min():.3f} → {drops.max():.3f}")
+    return drops
+
+# --- Raw-feature adversarials (Step 4/5) ---
+if 'original_frauds' in globals() and 'adversarial' in globals():
+    analyze_attack("RAW FEATURE NOISE", original_frauds, adversarial, baseline)
+
+# --- PCA v2 random noise (Step 4B v2) ---
+if 'orig_examples' in globals() and 'adv_examples' in globals():
+    analyze_attack("PCA v2 RANDOM NOISE", orig_examples, adv_examples, baseline)
+
+# --- PCA Centroid Glide (Attack 1) ---
+if 'orig_glide' in globals() and 'adv_glide' in globals():
+    analyze_attack("PCA CENTROID GLIDE", orig_glide, adv_glide, baseline)
+
+# --- PCA Top-k Component Line Search (Attack 2) ---
+if 'orig_topk' in globals() and 'adv_topk' in globals():
+    analyze_attack("PCA TOP-k LINE SEARCH", orig_topk, adv_topk, baseline)
+# ============================================================
+# STEP 6: QUALITY FILTERING
+# ============================================================
+print("\n" + "="*60)
+print("FILTERING ADVERSARIALS FOR QUALITY")
+print("="*60)
+
+filtered_adversarial = []
+filtered_metadata = []
+filtering_stats = {
+    'weak': 0,
+    'too_far_epsilon': 0,
+    'wrong_direction': 0,
+    'accepted': 0
+}
+
+# ADAPTIVE EPSILON: Allow stronger attacks to be farther
+base_epsilon = 0.5 * fraud_std.mean()
+print(f"Using adaptive epsilon (base: {base_epsilon:.3f})")
+
+for i, adv in enumerate(adversarial):
+    orig = original_frauds[i]
+
+    # Filter 1: Effectiveness threshold
+    if prob_drops[i] < 0.05:
+        filtering_stats['weak'] += 1
+        continue
+
+    # Filter 2: ADAPTIVE ε-ball constraint
+    # More effective attacks can be farther from original
+    effectiveness_multiplier = 1 + (prob_drops[i] / 0.1)
+    adaptive_epsilon = base_epsilon * effectiveness_multiplier
+
+    dist = np.linalg.norm(adv - orig)
+    if dist > adaptive_epsilon:
+        filtering_stats['too_far_epsilon'] += 1
+        continue
+
+    # Filter 3: Centroid margin
+    d_fraud = np.linalg.norm(adv - fraud_centroid)
+    d_legit = np.linalg.norm(adv - legit_centroid)
+    if d_fraud >= d_legit:
+        filtering_stats['wrong_direction'] += 1
+        continue
+
+    filtering_stats['accepted'] += 1
+    filtered_adversarial.append(adv)
+    filtered_metadata.append({
+        'prob_drop': prob_drops[i],
+        'epsilon_dist': dist,
+        'adaptive_epsilon': adaptive_epsilon,
+        'd_fraud': d_fraud,
+        'd_legit': d_legit
+    })
+
+filtered_adversarial = np.array(filtered_adversarial)
+
+print(f"\nFiltering Results (Adaptive Epsilon):")
+print(f"  Candidates: {len(adversarial)}")
+print(f"  ❌ Weak (Δp<0.05): {filtering_stats['weak']} ({filtering_stats['weak']/len(adversarial):.1%})")
+print(f"  ❌ Too far (adaptive threshold): {filtering_stats['too_far_epsilon']} ({filtering_stats['too_far_epsilon']/len(adversarial):.1%})")
+print(f"  ❌ Wrong direction: {filtering_stats['wrong_direction']} ({filtering_stats['wrong_direction']/len(adversarial):.1%})")
+print(f"  ✅ Accepted: {filtering_stats['accepted']} ({filtering_stats['accepted']/len(adversarial):.1%})")
+
+if len(filtered_adversarial) > 0:
+    accepted_prob_drops = [m['prob_drop'] for m in filtered_metadata]
+    print(f"\nAccepted Quality:")
+    print(f"  Mean Δp: {np.mean(accepted_prob_drops):.3f}")
+    print(f"  Mean ε-dist: {np.mean([m['epsilon_dist'] for m in filtered_metadata]):.3f}")
+
+# ============================================================
+# STEP 6B (RELAXED): QUALITY FILTERING WITHOUT ε-BALL
+# ============================================================
+
+print("\n" + "="*60)
+print("FILTERING PCA ADVERSARIALS (NO ε-BALL, CENTROID ONLY)")
+print("="*60)
+
+filtered_adv_pca_relaxed = []
+filtered_meta_pca_relaxed = []
+stats_relaxed = {'weak': 0, 'wrong_direction': 0, 'accepted': 0}
+
+if len(adv_examples) > 0:
+    prob_drops_pca = preds_orig_pca - preds_adv_pca
+
+    for i, z_prime in enumerate(pca.transform(adv_examples)):
+        # Filter 1: Effectiveness threshold
+        if prob_drops_pca[i] < 0.05:
+            stats_relaxed['weak'] += 1
+            continue
+
+        # Filter 2: Centroid margin only
+        d_fraud = np.linalg.norm(z_prime - fraud_centroid_z)
+        d_legit = np.linalg.norm(z_prime - legit_centroid_z)
+        if d_fraud >= d_legit:
+            stats_relaxed['wrong_direction'] += 1
+            continue
+
+        # Accept
+        stats_relaxed['accepted'] += 1
+        filtered_adv_pca_relaxed.append(adv_examples[i])
+        filtered_meta_pca_relaxed.append({
+            'prob_drop': prob_drops_pca[i],
+            'd_fraud': d_fraud,
+            'd_legit': d_legit
+        })
+
+    filtered_adv_pca_relaxed = np.array(filtered_adv_pca_relaxed)
+
+    print(f"\nFiltering Results (Relaxed, centroid only):")
+    print(f"  Candidates: {len(adv_examples)}")
+    print(f"  ❌ Weak (Δp<0.05): {stats_relaxed['weak']} ({stats_relaxed['weak']/len(adv_examples):.1%})")
+    print(f"  ❌ Wrong direction: {stats_relaxed['wrong_direction']} ({stats_relaxed['wrong_direction']/len(adv_examples):.1%})")
+    print(f"  ✅ Accepted: {stats_relaxed['accepted']} ({stats_relaxed['accepted']/len(adv_examples):.1%})")
+
+    if len(filtered_adv_pca_relaxed) > 0:
+        accepted_drops = [m['prob_drop'] for m in filtered_meta_pca_relaxed]
+        print(f"\nAccepted Quality (Relaxed):")
+        print(f"  Mean Δp: {np.mean(accepted_drops):.3f}")
+else:
+    print("⚠️ No PCA-based adversarial examples available for relaxed filtering.")
+
+# ============================================================
+# STEP 6C: SIDE-BY-SIDE FILTERING FOR ALL ATTACK FAMILIES
+# ============================================================
+
+print("\n" + "="*60)
+print("SIDE-BY-SIDE ADVERSARIAL FILTERING (ALL ATTACKS)")
+print("="*60)
+
+def filter_adversarials(name, orig, adv, baseline,
+                        fraud_centroid=None, legit_centroid=None,
+                        base_epsilon=None, use_epsilon=False,
+                        delta_thresh=0.05):
+    if orig is None or adv is None or len(adv) == 0:
+        print(f"\n[{name}] No adversarials to filter.")
+        return [], [], {}
+
+    orig = np.atleast_2d(orig)
+    adv = np.atleast_2d(adv)
+
+    preds_orig = baseline.predict_proba(orig)[:,1]
+    preds_adv = baseline.predict_proba(adv)[:,1]
+    prob_drops = preds_orig - preds_adv
+
+    stats = {'weak': 0, 'too_far': 0, 'wrong_dir': 0, 'accepted': 0}
+    accepted, meta = [], []
+
+    for i, x_adv in enumerate(adv):
+        # Filter 1: Effectiveness
+        if prob_drops[i] < delta_thresh:
+            stats['weak'] += 1
+            continue
+
+        # Filter 2: ε-ball (optional)
+        if use_epsilon and base_epsilon is not None:
+            eff_mult = 1 + (prob_drops[i] / 0.1)
+            adaptive_eps = base_epsilon * eff_mult
+            dist = np.linalg.norm(x_adv - orig[i])
+            if dist > adaptive_eps:
+                stats['too_far'] += 1
+                continue
+        else:
+            dist = np.linalg.norm(x_adv - orig[i])
+
+        # Filter 3: Centroid margin (if centroids provided)
+        if fraud_centroid is not None and legit_centroid is not None:
+            d_fraud = np.linalg.norm(x_adv - fraud_centroid)
+            d_legit = np.linalg.norm(x_adv - legit_centroid)
+            if d_fraud >= d_legit:
+                stats['wrong_dir'] += 1
+                continue
+        else:
+            d_fraud, d_legit = None, None
+
+        # Accept
+        stats['accepted'] += 1
+        accepted.append(x_adv)
+        meta.append({
+            'prob_drop': prob_drops[i],
+            'epsilon_dist': dist,
+            'd_fraud': d_fraud,
+            'd_legit': d_legit
+        })
+
+    print(f"\n[{name}]")
+    print(f"  Candidates: {len(adv)}")
+    print(f"  ❌ Weak (<{delta_thresh}): {stats['weak']}")
+    if use_epsilon: print(f"  ❌ Too far (ε-ball): {stats['too_far']}")
+    if fraud_centroid is not None: print(f"  ❌ Wrong direction: {stats['wrong_dir']}")
+    print(f"  ✅ Accepted: {stats['accepted']} ({stats['accepted']/len(adv):.1%})")
+    if stats['accepted'] > 0:
+        print(f"  Mean Δp: {np.mean([m['prob_drop'] for m in meta]):.3f}")
+
+    return np.array(accepted), meta, stats
+
+
+# --- RAW FEATURE NOISE ---
+if 'original_frauds' in globals() and 'adversarial' in globals():
+    filtered_raw, meta_raw, stats_raw = filter_adversarials(
+        "RAW FEATURE NOISE",
+        original_frauds, adversarial, baseline,
+        fraud_centroid=fraud_centroid, legit_centroid=legit_centroid,
+        base_epsilon=0.5 * fraud_std.mean(), use_epsilon=True
+    )
+
+# --- PCA v2 RANDOM NOISE ---
+if 'orig_examples' in globals() and 'adv_examples' in globals():
+    filtered_pca, meta_pca, stats_pca = filter_adversarials(
+        "PCA v2 RANDOM NOISE",
+        orig_examples, adv_examples, baseline,
+        fraud_centroid=None, legit_centroid=None,  # skip centroid check here
+        use_epsilon=False
+    )
+
+# --- PCA CENTROID GLIDE ---
+if 'orig_glide' in globals() and 'adv_glide' in globals():
+    filtered_glide, meta_glide, stats_glide = filter_adversarials(
+        "PCA CENTROID GLIDE",
+        orig_glide, adv_glide, baseline,
+        fraud_centroid=None, legit_centroid=None,
+        use_epsilon=False
+    )
+
+# --- PCA TOP-k LINE SEARCH ---
+if 'orig_topk' in globals() and 'adv_topk' in globals():
+    filtered_topk, meta_topk, stats_topk = filter_adversarials(
+        "PCA TOP-k LINE SEARCH",
+        orig_topk, adv_topk, baseline,
+        fraud_centroid=None, legit_centroid=None,
+        use_epsilon=False
+    )
+
+# ============================================================
+# STEP 7: TRAIN ROBUST MODEL
+# ============================================================
+print("\n" + "="*60)
+print("TRAINING ADVERSARIAL-ROBUST MODEL")
+print("="*60)
+
+if len(filtered_adversarial) > 0:
+    X_train_aug = np.vstack([X_train, filtered_adversarial])
+    y_train_aug = np.concatenate([y_train, np.ones(len(filtered_adversarial))])
+
+    print(f"Training with {len(X_train_aug)} examples:")
+    print(f"  Original: {len(X_train)}")
+    print(f"  High-quality adversarials: {len(filtered_adversarial)}")
+
+    robust = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+    robust.fit(X_train_aug, y_train_aug)
+else:
+    print("⚠️  No adversarials passed filtering.")
+    robust = baseline
+
+# ============================================================
+# STEP 7B: RETRAINING WITH PCA-FILTERED ADVERSARIALS
+# ============================================================
+
+print("\n" + "="*60)
+print("TRAINING ADVERSARIAL-ROBUST MODEL (PCA PIPELINE)")
+print("="*60)
+
+# Choose which PCA adversarials to use:
+# - strict (with ε-ball): filtered_adv_pca
+# - relaxed (centroid-only): filtered_adv_pca_relaxed
+use_relaxed = True  # set False to use strict set
+
+# Pick the accepted set
+if use_relaxed and 'filtered_adv_pca_relaxed' in globals() and len(filtered_adv_pca_relaxed) > 0:
+    pca_aug = filtered_adv_pca_relaxed
+    source_name = "PCA (relaxed centroid-only)"
+elif 'filtered_adv_pca' in globals() and len(filtered_adv_pca) > 0:
+    pca_aug = filtered_adv_pca
+    source_name = "PCA (strict ε-ball + centroid)"
+else:
+    pca_aug = None
+    source_name = None
+
+if pca_aug is not None:
+    # Labels: adversarials are fraud (1)
+    y_pca_aug = np.ones(len(pca_aug), dtype=int)
+
+    # Augment training
+    X_train_pca_aug = np.vstack([X_train, pca_aug])
+    y_train_pca_aug = np.concatenate([y_train, y_pca_aug])
+
+    print(f"Training with {len(X_train_pca_aug)} examples:")
+    print(f"  Original: {len(X_train)}")
+    print(f"  PCA adversarials ({source_name}): {len(pca_aug)}")
+
+    robust_pca = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+    robust_pca.fit(X_train_pca_aug, y_train_pca_aug)
+else:
+    print("⚠️ No PCA adversarials available for retraining; falling back to baseline.")
+    robust_pca = baseline
+
+# ============================================================
+# STEP 7C: RETRAINING WITH COMBINED ADVERSARIAL SOURCES
+# ============================================================
+
+print("\n" + "="*60)
+print("TRAINING ADVERSARIAL-ROBUST MODEL (COMBINED SOURCES)")
+print("="*60)
+
+# Collect accepted adversarials from different families
+combined_adv = []
+combined_labels = []
+
+sources = []
+
+if 'filtered_raw' in globals() and len(filtered_raw) > 0:
+    combined_adv.append(filtered_raw)
+    combined_labels.append(np.ones(len(filtered_raw), dtype=int))
+    sources.append(("RAW FEATURE NOISE", len(filtered_raw)))
+
+if 'filtered_pca' in globals() and len(filtered_pca) > 0:
+    combined_adv.append(filtered_pca)
+    combined_labels.append(np.ones(len(filtered_pca), dtype=int))
+    sources.append(("PCA v2 RANDOM NOISE", len(filtered_pca)))
+
+if 'filtered_glide' in globals() and len(filtered_glide) > 0:
+    combined_adv.append(filtered_glide)
+    combined_labels.append(np.ones(len(filtered_glide), dtype=int))
+    sources.append(("PCA CENTROID GLIDE", len(filtered_glide)))
+
+if 'filtered_topk' in globals() and len(filtered_topk) > 0:
+    combined_adv.append(filtered_topk)
+    combined_labels.append(np.ones(len(filtered_topk), dtype=int))
+    sources.append(("PCA TOP-k LINE SEARCH", len(filtered_topk)))
+
+if len(combined_adv) > 0:
+    X_adv_all = np.vstack(combined_adv)
+    y_adv_all = np.concatenate(combined_labels)
+
+    # Augment training set
+    X_train_aug = np.vstack([X_train, X_adv_all])
+    y_train_aug = np.concatenate([y_train, y_adv_all])
+
+    print(f"Training with {len(X_train_aug)} examples:")
+    print(f"  Original: {len(X_train)}")
+    for name, count in sources:
+        print(f"  {name}: {count}")
+
+    robust_combined = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+    robust_combined.fit(X_train_aug, y_train_aug)
+else:
+    print("⚠️ No adversarials available for retraining; falling back to baseline.")
+    robust_combined = baseline
+
+
+
+# ============================================================
+# STEP 8: EVALUATION (ON HELD-OUT FRAUD CLUSTERS!)
+# ============================================================
+print("\n" + "="*60)
+print("BASELINE MODEL RESULTS")
+print("="*60)
+y_pred_base = baseline.predict(X_test)
+print(classification_report(y_test, y_pred_base, target_names=['Legit', 'Fraud']))
+
+print("\n" + "="*60)
+print("ADVERSARIAL-ROBUST MODEL RESULTS")
+print("="*60)
+y_pred_robust = robust.predict(X_test)
+print(classification_report(y_test, y_pred_robust, target_names=['Legit', 'Fraud']))
+
+# Calculate improvement
+base_fraud_recall = confusion_matrix(y_test, y_pred_base)[1,1] / y_test.sum()
+robust_fraud_recall = confusion_matrix(y_test, y_pred_robust)[1,1] / y_test.sum()
+
+print("\n" + "="*60)
+print("IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE)")
+print("="*60)
+print(f"Baseline fraud detection: {base_fraud_recall*100:.1f}%")
+print(f"Robust fraud detection: {robust_fraud_recall*100:.1f}%")
+print(f"Improvement: {(robust_fraud_recall - base_fraud_recall)*100:+.1f}%")
+
+print(f"\n✅ POC Complete - No Temporal Leakage!")
+print(f"   Test set contains {len(test_clusters)} UNSEEN fraud clusters")
+print(f"   Results represent true generalization to NEW fraud patterns")
+
+# ============================================================
+# STEP 8B: EVALUATION (ON HELD-OUT FRAUD CLUSTERS)
+# ============================================================
+print("\n" + "="*60)
+print("BASELINE MODEL RESULTS (REFERENCE)")
+print("="*60)
+y_pred_base = baseline.predict(X_test)
+print(classification_report(y_test, y_pred_base, target_names=['Legit', 'Fraud']))
+
+print("\n" + "="*60)
+print("ADVERSARIAL-ROBUST MODEL RESULTS (PCA PIPELINE)")
+print("="*60)
+y_pred_robust_pca = robust_pca.predict(X_test)
+print(classification_report(y_test, y_pred_robust_pca, target_names=['Legit', 'Fraud']))
+
+# Fraud recall improvement
+base_cm = confusion_matrix(y_test, y_pred_base)
+robust_cm = confusion_matrix(y_test, y_pred_robust_pca)
+base_fraud_recall = base_cm[1, 1] / y_test.sum()
+robust_fraud_recall = robust_cm[1, 1] / y_test.sum()
+
+print("\n" + "="*60)
+print("IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE) - PCA PIPELINE")
+print("="*60)
+print(f"Baseline fraud detection: {base_fraud_recall*100:.1f}%")
+print(f"Robust fraud detection: {robust_fraud_recall*100:.1f}%")
+print(f"Improvement: {(robust_fraud_recall - base_fraud_recall)*100:+.1f}%")
+
+if source_name:
+    print(f"\n✅ Retraining used: {source_name}")
+else:
+    print("\nℹ️ No PCA adversarials used for retraining in this run.")
+
+    # ============================================================
+# STEP 8C: EVALUATION (ON HELD-OUT FRAUD CLUSTERS)
+# ============================================================
+print("\n" + "="*60)
+print("BASELINE MODEL RESULTS (REFERENCE)")
+print("="*60)
+y_pred_base = baseline.predict(X_test)
+print(classification_report(y_test, y_pred_base, target_names=['Legit', 'Fraud']))
+
+print("\n" + "="*60)
+print("ADVERSARIAL-ROBUST MODEL RESULTS (COMBINED SOURCES)")
+print("="*60)
+y_pred_combined = robust_combined.predict(X_test)
+print(classification_report(y_test, y_pred_combined, target_names=['Legit', 'Fraud']))
+
+# Fraud recall improvement
+base_cm = confusion_matrix(y_test, y_pred_base)
+robust_cm = confusion_matrix(y_test, y_pred_combined)
+base_fraud_recall = base_cm[1, 1] / y_test.sum()
+robust_fraud_recall = robust_cm[1, 1] / y_test.sum()
+
+print("\n" + "="*60)
+print("IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE) - COMBINED SOURCES")
+print("="*60)
+print(f"Baseline fraud detection: {base_fraud_recall*100:.1f}%")
+print(f"Robust fraud detection: {robust_fraud_recall*100:.1f}%")
+print(f"Improvement: {(robust_fraud_recall - base_fraud_recall)*100:+.1f}%")
+
+if sources:
+    print("\n✅ Retraining used adversarials from:")
+    for name, count in sources:
+        print(f"   - {name}: {count}")
+else:
+    print("\nℹ️ No adversarials used for retraining in this run.")

@@ -1,0 +1,327 @@
+============================================================
+FRAUD ADVERSARIAL POC - NO TEMPORAL LEAKAGE
+============================================================
+
+Loading data...
+Dataset: 284807 transactions, 492 frauds (0.17%)
+
+============================================================
+IDENTIFYING FRAUD CLUSTERS
+============================================================
+Total fraud transactions: 492
+Number of fraud clusters: 19
+
+Cluster size distribution:
+  Mean: 25.9
+  Median: 17.0
+  Largest: 159
+  Smallest: 1
+
+============================================================
+SPLITTING BY FRAUD CLUSTER
+============================================================
+Total fraud clusters to split: 19
+Training clusters: 14
+Test clusters: 5
+
+Fraud transactions:
+  Training: 425
+  Test: 67
+  Cluster overlap: 0 ✓ (should be 0)
+
+Legitimate transactions:
+  Training: 213236
+  Test: 71079
+
+============================================================
+FINAL DATASET (NO FRAUD CLUSTER LEAKAGE)
+============================================================
+Training: 213661 (425 fraud, 0.199%)
+Test: 71146 (67 fraud, 0.094%)
+
+============================================================
+TRAINING BASELINE MODEL
+============================================================
+✓ Baseline model trained
+
+============================================================
+GENERATING ADVERSARIAL EXAMPLES
+============================================================
+Fraud training examples: 425
+Generating candidates from all 425 frauds...
+Generated 414 candidate adversarials
+
+============================================================
+PCA-BASED ADVERSARIAL GENERATION (Improved)
+============================================================
+Generated 280 improved PCA-based adversarial candidates
+Example metadata (first 3): [{'epsilon_used': 2.012159049624035, 'd_fraud': np.float64(6.005188666006145), 'd_legit': np.float64(7.6242654215843375)}, {'epsilon_used': 1.2539228852850204, 'd_fraud': np.float64(15.573647325651075), 'd_legit': np.float64(21.089287336960627)}, {'epsilon_used': 1.4453952704585717, 'd_fraud': np.float64(4.4319078389178115), 'd_legit': np.float64(12.257163021900801)}]
+
+============================================================
+ADVERSARIAL EFFECTIVENESS ANALYSIS
+============================================================
+
+Probability Analysis (Before Filtering):
+  Original fraud probability: 90.30%
+  Adversarial fraud probability: 72.78%
+  Average probability drop (Δp): 0.175
+  Successfully fooled: 81/414 (19.6%)
+
+Δp Distribution:
+  Min: -0.060
+  Median: 0.070
+  75th: 0.255
+  Max: 0.750
+
+============================================================
+SIDE-BY-SIDE ADVERSARIAL EFFECTIVENESS
+============================================================
+
+[RAW FEATURE ADVERSARIALS]
+  Candidates: 414
+  Original fraud probability: 90.30%
+  Adversarial fraud probability: 72.78%
+  Average Δp: 0.175
+  Fooled: 81/414 (19.6%)
+  Δp range: -0.060 → 0.750
+
+[PCA v2 ADVERSARIALS]
+  Candidates: 280
+  Original fraud probability: 58.17%
+  Adversarial fraud probability: 50.57%
+  Average Δp: 0.076
+  Fooled: 31/280 (11.1%)
+  Δp range: -0.060 → 0.510
+
+============================================================
+COMPARATIVE ADVERSARIAL EFFECTIVENESS
+============================================================
+
+[RAW FEATURE NOISE]
+  Candidates: 414
+  Original fraud probability: 90.30%
+  Adversarial fraud probability: 72.78%
+  Average Δp: 0.175
+  Fooled: 81/414 (19.6%)
+  Δp range: -0.060 → 0.750
+
+[PCA v2 RANDOM NOISE]
+  Candidates: 280
+  Original fraud probability: 58.17%
+  Adversarial fraud probability: 50.57%
+  Average Δp: 0.076
+  Fooled: 31/280 (11.1%)
+  Δp range: -0.060 → 0.510
+
+============================================================
+FILTERING ADVERSARIALS FOR QUALITY
+============================================================
+Using adaptive epsilon (base: 837.828)
+
+Filtering Results (Adaptive Epsilon):
+  Candidates: 414
+  ❌ Weak (Δp<0.05): 173 (41.8%)
+  ❌ Too far (adaptive threshold): 165 (39.9%)
+  ❌ Wrong direction: 30 (7.2%)
+  ✅ Accepted: 46 (11.1%)
+
+Accepted Quality:
+  Mean Δp: 0.400
+  Mean ε-dist: 1869.915
+
+============================================================
+FILTERING PCA ADVERSARIALS (NO ε-BALL, CENTROID ONLY)
+============================================================
+
+Filtering Results (Relaxed, centroid only):
+  Candidates: 280
+  ❌ Weak (Δp<0.05): 154 (55.0%)
+  ❌ Wrong direction: 126 (45.0%)
+  ✅ Accepted: 0 (0.0%)
+
+============================================================
+SIDE-BY-SIDE ADVERSARIAL FILTERING (ALL ATTACKS)
+============================================================
+
+[RAW FEATURE NOISE]
+  Candidates: 414
+  ❌ Weak (<0.05): 173
+  ❌ Too far (ε-ball): 165
+  ❌ Wrong direction: 30
+  ✅ Accepted: 46 (11.1%)
+  Mean Δp: 0.400
+
+[PCA v2 RANDOM NOISE]
+  Candidates: 280
+  ❌ Weak (<0.05): 154
+  ✅ Accepted: 126 (45.0%)
+  Mean Δp: 0.163
+
+============================================================
+TRAINING ADVERSARIAL-ROBUST MODEL
+============================================================
+Training with 213707 examples:
+  Original: 213661
+  High-quality adversarials: 46
+
+============================================================
+TRAINING ADVERSARIAL-ROBUST MODEL (PCA PIPELINE)
+============================================================
+⚠️ No PCA adversarials available for retraining; falling back to baseline.
+
+============================================================
+TRAINING ADVERSARIAL-ROBUST MODEL (COMBINED SOURCES)
+============================================================
+Training with 213833 examples:
+  Original: 213661
+  RAW FEATURE NOISE: 46
+  PCA v2 RANDOM NOISE: 126
+
+============================================================
+BASELINE MODEL RESULTS
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.88      0.85      0.86        67
+
+    accuracy                           1.00     71146
+   macro avg       0.94      0.93      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+ADVERSARIAL-ROBUST MODEL RESULTS
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.87      0.87      0.87        67
+
+    accuracy                           1.00     71146
+   macro avg       0.93      0.93      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE)
+============================================================
+Baseline fraud detection: 85.1%
+Robust fraud detection: 86.6%
+Improvement: +1.5%
+
+✅ POC Complete - No Temporal Leakage!
+   Test set contains 5 UNSEEN fraud clusters
+   Results represent true generalization to NEW fraud patterns
+
+============================================================
+BASELINE MODEL RESULTS (REFERENCE)
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.88      0.85      0.86        67
+
+    accuracy                           1.00     71146
+   macro avg       0.94      0.93      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+ADVERSARIAL-ROBUST MODEL RESULTS (PCA PIPELINE)
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.88      0.85      0.86        67
+
+    accuracy                           1.00     71146
+   macro avg       0.94      0.93      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE) - PCA PIPELINE
+============================================================
+Baseline fraud detection: 85.1%
+Robust fraud detection: 85.1%
+Improvement: +0.0%
+
+ℹ️ No PCA adversarials used for retraining in this run.
+
+============================================================
+BASELINE MODEL RESULTS (REFERENCE)
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.88      0.85      0.86        67
+
+    accuracy                           1.00     71146
+   macro avg       0.94      0.93      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+ADVERSARIAL-ROBUST MODEL RESULTS (COMBINED SOURCES)
+============================================================
+              precision    recall  f1-score   support
+
+       Legit       1.00      1.00      1.00     71079
+       Fraud       0.88      0.84      0.85        67
+
+    accuracy                           1.00     71146
+   macro avg       0.94      0.92      0.93     71146
+weighted avg       1.00      1.00      1.00     71146
+
+
+============================================================
+IMPROVEMENT (TRUE PERFORMANCE, NO LEAKAGE) - COMBINED SOURCES
+============================================================
+Baseline fraud detection: 85.1%
+Robust fraud detection: 83.6%
+Improvement: -1.5%
+
+✅ Retraining used adversarials from:
+   - RAW FEATURE NOISE: 46
+   - PCA v2 RANDOM NOISE: 126
+
+Per-cluster fraud recall (Baseline):
+   Cluster  Frauds      Recall
+4      1.0       1    0.000000
+2      0.0       2   50.000000
+0      8.0      45   86.666667
+1      5.0      17   88.235294
+3     11.0       2  100.000000
+
+Per-cluster fraud recall (Robust):
+   Cluster  Frauds      Recall
+4      1.0       1    0.000000
+2      0.0       2   50.000000
+1      5.0      17   88.235294
+0      8.0      45   88.888889
+3     11.0       2  100.000000
+
+Per-cluster risk (Baseline):
+   Cluster  Frauds  Total Value      Recall  Missed Value  Risk Score
+0      8.0      45      3678.41   86.666667        875.45  490.454667
+2      0.0       2       529.00   50.000000        529.00  264.500000
+4      1.0       1       239.93    0.000000        239.93  239.930000
+1      5.0      17      1234.80   88.235294          2.28  145.270588
+3     11.0       2        82.06  100.000000          0.00    0.000000
+
+Per-cluster risk (Robust):
+   Cluster  Frauds  Total Value      Recall  Missed Value  Risk Score
+0      8.0      45      3678.41   88.888889        614.23  408.712222
+2      0.0       2       529.00   50.000000        529.00  264.500000
+4      1.0       1       239.93    0.000000        239.93  239.930000
+1      5.0      17      1234.80   88.235294          2.28  145.270588
+3     11.0       2        82.06  100.000000          0.00    0.000000
+
+Per-cluster risk (Combined):
+   Cluster  Frauds  Total Value      Recall  Missed Value  Risk Score
+0      8.0      45      3678.41   84.444444        634.19  572.197111
+2      0.0       2       529.00   50.000000        529.00  264.500000
+4      1.0       1       239.93    0.000000        239.93  239.930000
+1      5.0      17      1234.80   88.235294          2.28  145.270588
+3     11.0       2        82.06  100.000000          0.00    0.000000

@@ -1,0 +1,2 @@
+Employee_Name,Total_Paid,Payment_Count,Avg_Payment,Std_Payment,Min_Payment,Max_Payment,First_Payment,Last_Payment,Days_Span,Avg_Days_Between,Employee_Confidence,Payment_CV,Confidence_Level
+NJOKU EDOZIE,927080.0,4,231770.0,96810.38167469438,120020.0,350020.0,2025-10-15T20:00:47,2025-10-23T03:37:15,8,2.6666666666666665,80,0.41770022727140865,HIGH
