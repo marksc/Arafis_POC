@@ -56,3 +56,6 @@ chat_test.txt
 
 # Archive/test data
 archive/
+
+# Screenshots and test images
+*.png

@@ -230,6 +230,148 @@ class BusinessIntelligence:
 
         return self.con.execute(sql).df()
 
+    def get_revenue_by_day_of_week(self, start_date=None, end_date=None):
+        """
+        Get revenue by day of week (Monday-Sunday)
+
+        Args:
+            start_date: Optional start date filter (YYYY-MM-DD)
+            end_date: Optional end date filter (YYYY-MM-DD)
+
+        Returns:
+            DataFrame with day of week analysis
+        """
+
+        date_filter = ""
+        if start_date and end_date:
+            date_filter = f"AND date BETWEEN '{start_date}' AND '{end_date}'"
+        elif start_date:
+            date_filter = f"AND date >= '{start_date}'"
+        elif end_date:
+            date_filter = f"AND date <= '{end_date}'"
+
+        sql = f"""
+        SELECT
+            DAYNAME(date) as day_of_week,
+            DAYOFWEEK(date) as day_num,
+            SUM(credit) as total_revenue,
+            COUNT(*) as transaction_count,
+            AVG(credit) as avg_transaction,
+            MAX(credit) as max_transaction
+        FROM transactions
+        WHERE credit > 0 {date_filter}
+        GROUP BY day_of_week, day_num
+        ORDER BY day_num
+        """
+
+        return self.con.execute(sql).df()
+
+    def get_revenue_by_hour(self, start_date=None, end_date=None):
+        """
+        Get revenue by hour of day (0-23)
+
+        Args:
+            start_date: Optional start date filter
+            end_date: Optional end date filter
+
+        Returns:
+            DataFrame with hourly analysis
+        """
+
+        date_filter = ""
+        if start_date and end_date:
+            date_filter = f"AND date BETWEEN '{start_date}' AND '{end_date}'"
+        elif start_date:
+            date_filter = f"AND date >= '{start_date}'"
+        elif end_date:
+            date_filter = f"AND date <= '{end_date}'"
+
+        sql = f"""
+        SELECT
+            EXTRACT(HOUR FROM date) as hour,
+            SUM(credit) as total_revenue,
+            COUNT(*) as transaction_count,
+            AVG(credit) as avg_transaction
+        FROM transactions
+        WHERE credit > 0 {date_filter}
+        GROUP BY hour
+        ORDER BY hour
+        """
+
+        return self.con.execute(sql).df()
+
+    def get_revenue_by_day_of_month(self, start_date=None, end_date=None):
+        """
+        Get revenue by day of month (1-31)
+
+        Args:
+            start_date: Optional start date filter
+            end_date: Optional end date filter
+
+        Returns:
+            DataFrame with day of month analysis
+        """
+
+        date_filter = ""
+        if start_date and end_date:
+            date_filter = f"AND date BETWEEN '{start_date}' AND '{end_date}'"
+        elif start_date:
+            date_filter = f"AND date >= '{start_date}'"
+        elif end_date:
+            date_filter = f"AND date <= '{end_date}'"
+
+        sql = f"""
+        SELECT
+            EXTRACT(DAY FROM date) as day_of_month,
+            SUM(credit) as total_revenue,
+            COUNT(*) as transaction_count,
+            AVG(credit) as avg_transaction
+        FROM transactions
+        WHERE credit > 0 {date_filter}
+        GROUP BY day_of_month
+        ORDER BY day_of_month
+        """
+
+        return self.con.execute(sql).df()
+
+    def get_top_revenue_days(self, limit=10, start_date=None, end_date=None):
+        """
+        Get the top revenue days overall
+
+        Args:
+            limit: Number of days to return
+            start_date: Optional start date filter
+            end_date: Optional end date filter
+
+        Returns:
+            DataFrame with top revenue days
+        """
+
+        date_filter = ""
+        if start_date and end_date:
+            date_filter = f"AND date BETWEEN '{start_date}' AND '{end_date}'"
+        elif start_date:
+            date_filter = f"AND date >= '{start_date}'"
+        elif end_date:
+            date_filter = f"AND date <= '{end_date}'"
+
+        sql = f"""
+        SELECT
+            DATE_TRUNC('day', date) as date,
+            DAYNAME(date) as day_of_week,
+            SUM(credit) as total_revenue,
+            COUNT(*) as transaction_count,
+            AVG(credit) as avg_transaction,
+            MAX(credit) as largest_transaction
+        FROM transactions
+        WHERE credit > 0 {date_filter}
+        GROUP BY DATE_TRUNC('day', date), DAYNAME(date)
+        ORDER BY total_revenue DESC
+        LIMIT {limit}
+        """
+
+        return self.con.execute(sql).df()
+
     def close(self):
         """Close database connection"""
         if self._owns_connection and self.con is not None:
